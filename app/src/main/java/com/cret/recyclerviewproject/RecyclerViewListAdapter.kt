@@ -1,60 +1,95 @@
 package com.cret.recyclerviewproject
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
+import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.cret.recyclerviewproject.databinding.ItemImageTextBinding
 import com.cret.recyclerviewproject.databinding.ItemTextBinding
 
 class RecyclerViewListAdapter(
     private val itemClick: (position: Int) -> Unit
-) : ListAdapter<TextItemWithLike, RecyclerViewListAdapter.MyViewHolder>(DIFF) {
+) : ListAdapter<UiItem, RecyclerView.ViewHolder>(DIFF) {
 
     companion object {
-        private val DIFF = object : DiffUtil.ItemCallback<TextItemWithLike>() {
+        private val DIFF = object : DiffUtil.ItemCallback<UiItem>() {
             override fun areItemsTheSame(
-                oldItem: TextItemWithLike,
-                newItem: TextItemWithLike
+                oldItem: UiItem,
+                newItem: UiItem
             ): Boolean {
                 return oldItem.id == newItem.id
             }
 
             override fun areContentsTheSame(
-                oldItem: TextItemWithLike,
-                newItem: TextItemWithLike
+                oldItem: UiItem,
+                newItem: UiItem
             ): Boolean {
                 return oldItem == newItem
             }
         }
     }
 
-    inner class MyViewHolder(private val binding: ItemTextBinding) : RecyclerView.ViewHolder(binding.root) {
-        val root = binding.root
-        val text = binding.itemText
+    sealed class ViewHolder(root: View) : RecyclerView.ViewHolder(root) {
+        abstract val contentTextView: TextView
+
+        open fun bindCommon(item: UiItem) {
+            contentTextView.text = item.text
+            contentTextView.isSelected = item.isLike //text_like_selector.xml을 이용하여 컬러 자동변경
+        }
+        abstract fun bind(item: UiItem)
+    }
+
+    class TextItemViewHolder(private val binding: ItemTextBinding) : ViewHolder(binding.root) {
+        override val contentTextView: TextView
+            get() = binding.tvContent
+        override fun bind(
+            item: UiItem,
+        ) {
+            bindCommon(item)
+        }
+    }
+
+    class TextImageItemViewHolder(private val binding: ItemImageTextBinding) : ViewHolder(binding.root) {
+        override val contentTextView: TextView
+            get() = binding.tvContent
+        override fun bind(
+            item: UiItem,
+        ) {
+            bindCommon(item)
+        }
     }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): MyViewHolder {
-        return MyViewHolder(ItemTextBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    ): RecyclerView.ViewHolder {
+
+        val inflate = LayoutInflater.from(parent.context)
+        return when (viewType) {
+            R.layout.item_text -> TextItemViewHolder(ItemTextBinding.inflate(inflate, parent, false))
+            R.layout.item_image_text -> TextImageItemViewHolder(ItemImageTextBinding.inflate(inflate, parent, false))
+            else -> error("unknown viewType = $viewType")
+        }
     }
 
     override fun onBindViewHolder(
-        holder: MyViewHolder,
+        holder: RecyclerView.ViewHolder,
         position: Int
     ) {
-        val item = getItem(position)
-        holder.text.text = item.text
-
-        val colorRes = if (item.isLike) R.color.gray else R.color.black
-        holder.text.setTextColor(ContextCompat.getColor(holder.root.context, colorRes))
-
-        holder.root.setOnClickListener {
+        (holder as ViewHolder).bind(getItem(position))
+        holder.itemView.setOnClickListener {
             val position = holder.adapterPosition
-            if (position != RecyclerView.NO_POSITION) itemClick?.invoke(position)
+            if (position != RecyclerView.NO_POSITION) itemClick.invoke(position)
+        }
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return when (getItem(position)) {
+            is TextItem -> R.layout.item_text
+            is TextImageItem -> R.layout.item_image_text
         }
     }
 }
