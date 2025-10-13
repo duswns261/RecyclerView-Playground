@@ -7,6 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.cret.recyclerviewproject.RecyclerViewListAdapter.MyViewHolder.TextImageItemViewHolder
+import com.cret.recyclerviewproject.RecyclerViewListAdapter.MyViewHolder.TextItemViewHolder
 import com.cret.recyclerviewproject.databinding.ItemImageTextBinding
 import com.cret.recyclerviewproject.databinding.ItemTextBinding
 
@@ -32,7 +34,7 @@ class RecyclerViewListAdapter(
         }
     }
 
-    sealed class ViewHolder(root: View) : RecyclerView.ViewHolder(root) {
+    sealed class MyViewHolder(root: View) : RecyclerView.ViewHolder(root) {
         abstract val contentTextView: TextView
 
         open fun bindCommon(item: UiItem) {
@@ -40,25 +42,25 @@ class RecyclerViewListAdapter(
             contentTextView.isSelected = item.isLike //text_like_selector.xml을 이용하여 컬러 자동변경
         }
         abstract fun bind(item: UiItem)
-    }
 
-    class TextItemViewHolder(private val binding: ItemTextBinding) : ViewHolder(binding.root) {
-        override val contentTextView: TextView
-            get() = binding.tvContent
-        override fun bind(
-            item: UiItem,
-        ) {
-            bindCommon(item)
+        class TextItemViewHolder(private val binding: ItemTextBinding) : MyViewHolder(binding.root) {
+            override val contentTextView: TextView
+                get() = binding.tvContent
+            override fun bind(
+                item: UiItem,
+            ) {
+                bindCommon(item)
+            }
         }
-    }
 
-    class TextImageItemViewHolder(private val binding: ItemImageTextBinding) : ViewHolder(binding.root) {
-        override val contentTextView: TextView
-            get() = binding.tvContent
-        override fun bind(
-            item: UiItem,
-        ) {
-            bindCommon(item)
+        class TextImageItemViewHolder(private val binding: ItemImageTextBinding) : MyViewHolder(binding.root) {
+            override val contentTextView: TextView
+                get() = binding.tvContent
+            override fun bind(
+                item: UiItem,
+            ) {
+                bindCommon(item)
+            }
         }
     }
 
@@ -79,10 +81,9 @@ class RecyclerViewListAdapter(
         holder: RecyclerView.ViewHolder,
         position: Int
     ) {
-        (holder as ViewHolder).bind(getItem(position))
+        (holder as MyViewHolder).bind(getItem(position))
         holder.itemView.setOnClickListener {
-            val position = holder.adapterPosition
-            if (position != RecyclerView.NO_POSITION) itemClick.invoke(position)
+            itemClick.invoke(position)
         }
     }
 

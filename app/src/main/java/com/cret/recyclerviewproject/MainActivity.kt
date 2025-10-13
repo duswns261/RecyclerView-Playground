@@ -16,7 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var adapter: RecyclerViewListAdapter
 
-    private val model: ViewModelLiveData by viewModels()
+    private val mainViewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,20 +33,19 @@ class MainActivity : AppCompatActivity() {
 
         setupRecyclerView()
 
-        model.makeList() //임의의 데이터 20개 텍스트, 텍스트 + 이미지 아이템을 교차 생성
-
-        model.state.observe(this, Observer { state ->
+        mainViewModel.state.observe(this, Observer { state ->
             adapter.submitList(state.listA)
         })
     }
 
     private fun setupRecyclerView() {
         adapter = RecyclerViewListAdapter(itemClick = { position ->
-            model.likeToggle(position)
+            mainViewModel.likeToggle(position)
         })
         binding.recyclerView.apply {
             adapter = this@MainActivity.adapter
             layoutManager = LinearLayoutManager(this@MainActivity)
+            setHasFixedSize(true)
             addItemDecoration(CustomDividerItemDecoration(this@MainActivity))
         }
     }
